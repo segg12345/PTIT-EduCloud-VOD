@@ -1,0 +1,277 @@
+version: "3.9"
+
+# ==============================================================================
+# KIEN TRUC DAM MAY PHAT VIDEO BAI GIANG THEO YEU CAU (CHU DE 17)
+# Cloud-Native S3-Compatible Stack (MinIO Cluster + Backup + Nginx CDN/LB + Node.js)
+# ==============================================================================
+
+x-minio-common: &minio-common
+  image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+  command: server --console-address ":9001" http://minio{1...4}/data{1...2}
+  env_file:
+    - ../.env.docker
+  environment:
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-MinioCloud@2026!}
+    MINIO_API_CORS_ALLOW_ORIGIN: "*"
+    MINIO_PROMETHEUS_AUTH_TYPE: public
+  networks:
+    - vod-cloud-net
+  healthcheck:
+    test: ["CMD", "mc", "ready", "local"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. CUM LUU TRU DOI TUONG MINIO 4-NODE (Distributed Erasure Coding - Reed-Solomon)
+  #    Chiu loi phan cung: Sap toi da N/2 o dia du lieu van doc/ghi binh thuong
+  # ----------------------------------------------------------------------------
+  minio1:
+    <<: *minio-common
+    hostname: minio1
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio1-d1:/data1
+      - minio1-d2:/data2
+
+  minio2:
+    <<: *minio-common
+    hostname: minio2
+    volumes:
+      - minio2-d1:/data1
+      - minio2-d2:/data2
+
+  minio3:
+    <<: *minio-common
+    hostname: minio3
+    volumes:
+      - minio3-d1:/data1
+      - minio3-d2:/data2
+
+  minio4:
+    <<: *minio-common
+    hostname: minio4
+    volumes:
+      - minio4-d1:/data1
+      - minio4-d2:/data2
+
+  # ----------------------------------------------------------------------------
+  # 2. NODE SAO LUU THAM HOA DOC LAP (MinIO Disaster Recovery Replica - Cau 2)
+  # ----------------------------------------------------------------------------
+  minio-backup:
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+    hostname: minio-backup
+    command: server /backup-data --console-address ":9011" --address ":9010"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_BACKUP_USER:-backupadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_BACKUP_PASSWORD:-BackupCloud@2026!}
+    ports:
+      - "9010:9010"
+      - "9011:9011"
+    volumes:
+      - minio-backup-vol:/backup-data
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 3. KHOI TAO TU DONG BUCKET, VERSIONING VA BAO MAT POLICY
+  # ----------------------------------------------------------------------------
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      minio1:
+        condition: service_healthy
+      minio-backup:
+        condition: service_started
+    entrypoint: >
+      /bin/sh -c "
+      sleep 5;
+      mc alias set primary http://minio1:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-MinioCloud@2026!};
+      mc alias set drbackup http://minio-backup:9010 $${MINIO_BACKUP_USER:-backupadmin} $${MINIO_BACKUP_PASSWORD:-BackupCloud@2026!};
+      mc mb --ignore-existing primary/raw-videos;
+      mc mb --ignore-existing primary/hls-videos;
+      mc mb --ignore-existing primary/system-backups;
+      mc version enable primary/hls-videos;
+      mc version enable primary/system-backups;
+      mc anonymous set none primary/raw-videos;
+      mc anonymous set none primary/system-backups;
+      mc anonymous set download primary/hls-videos;
+      mc mb --ignore-existing drbackup/hls-videos;
+      mc mb --ignore-existing drbackup/system-backups;
+      mc anonymous set download drbackup/hls-videos;
+      echo 'MinIO Cluster & DR Buckets initialized successfully!';
+      exit 0;
+      "
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 4. CO SO DU LIEU QUAN HE & HANG DOI TAC VU (PostgreSQL + Redis)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vod_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-VodSecret@2026}
+      POSTGRES_DB: ${POSTGRES_DB:-educloud_vod}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - vod-cloud-net
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 5. CUM BACKEND API (2 Replicas chay song song phia sau Nginx Load Balancer)
+  # ----------------------------------------------------------------------------
+  api-1:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+      INSTANCE_ID: api-node-1
+      S3_ENDPOINT: http://minio1:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_BACKUP_ENDPOINT: http://minio-backup:9010
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-MinioCloud@2026!}
+      S3_BACKUP_ACCESS_KEY: ${MINIO_BACKUP_USER:-backupadmin}
+      S3_BACKUP_SECRET_KEY: ${MINIO_BACKUP_PASSWORD:-BackupCloud@2026!}
+      CDN_BASE_URL: http://localhost:8080/hls
+      JWT_SECRET: ${JWT_SECRET:-EduCloud_JWT_SuperSecret_2026}
+      MASTER_KEY_SECRET: ${MASTER_KEY_SECRET:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      ENABLE_EMBEDDED_WORKER: "false"
+    depends_on:
+      - minio1
+      - postgres
+      - redis
+    volumes:
+      - shared-db:/app/data
+    networks:
+      - vod-cloud-net
+
+  api-2:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4002
+      INSTANCE_ID: api-node-2
+      S3_ENDPOINT: http://minio1:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_BACKUP_ENDPOINT: http://minio-backup:9010
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-MinioCloud@2026!}
+      S3_BACKUP_ACCESS_KEY: ${MINIO_BACKUP_USER:-backupadmin}
+      S3_BACKUP_SECRET_KEY: ${MINIO_BACKUP_PASSWORD:-BackupCloud@2026!}
+      CDN_BASE_URL: http://localhost:8080/hls
+      JWT_SECRET: ${JWT_SECRET:-EduCloud_JWT_SuperSecret_2026}
+      MASTER_KEY_SECRET: ${MASTER_KEY_SECRET:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      ENABLE_EMBEDDED_WORKER: "false"
+    depends_on:
+      - minio1
+      - postgres
+      - redis
+    volumes:
+      - shared-db:/app/data
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 6. DICH VU TRANSCODER WORKER DOC LAP (FFmpeg ABR HLS + Ma hoa AES-128)
+  # ----------------------------------------------------------------------------
+  transcoder-worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    command: ["node", "dist/worker-entry.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      INSTANCE_ID: ffmpeg-worker-1
+      S3_ENDPOINT: http://minio1:9000
+      S3_BACKUP_ENDPOINT: http://minio-backup:9010
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-MinioCloud@2026!}
+      S3_BACKUP_ACCESS_KEY: ${MINIO_BACKUP_USER:-backupadmin}
+      S3_BACKUP_SECRET_KEY: ${MINIO_BACKUP_PASSWORD:-BackupCloud@2026!}
+      JWT_SECRET: ${JWT_SECRET:-EduCloud_JWT_SuperSecret_2026}
+      MASTER_KEY_SECRET: ${MASTER_KEY_SECRET:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+    depends_on:
+      - minio1
+      - api-1
+    volumes:
+      - shared-db:/app/data
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 7. FRONTEND REACT WEBSITE
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - vod-cloud-net
+
+  # ----------------------------------------------------------------------------
+  # 8. TANG DIEU PHOI LUU LUONG & EDGE CDN CACHE (Nginx Gateway - Cau 2)
+  # ----------------------------------------------------------------------------
+  nginx-edge:
+    image: nginx:1.26-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/nginx.docker.conf:/etc/nginx/nginx.conf:ro
+      - nginx-hls-cache:/var/cache/nginx/hls_cache
+    depends_on:
+      - api-1
+      - api-2
+      - minio1
+      - minio-backup
+      - frontend
+    networks:
+      - vod-cloud-net
+
+networks:
+  vod-cloud-net:
+    driver: bridge
+
+volumes:
+  minio1-d1:
+  minio1-d2:
+  minio2-d1:
+  minio2-d2:
+  minio3-d1:
+  minio3-d2:
+  minio4-d1:
+  minio4-d2:
+  minio-backup-vol:
+  pg-data:
+  redis-data:
+  shared-db:
+  nginx-hls-cache:

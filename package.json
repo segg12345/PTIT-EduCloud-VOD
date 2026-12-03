@@ -1,0 +1,13 @@
+{
+  "name": "ptit-educloud-vod-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chủ đề 17: Hệ thống phát video bài giảng theo yêu cầu trên nền tảng Đám mây S3-Compatible (MinIO + Node.js + FFmpeg HLS AES-128 + Nginx CDN/LB)",
+  "scripts": {
+    "start:all": "powershell -ExecutionPolicy Bypass -File ./start-all.ps1",
+    "stop:all": "powershell -ExecutionPolicy Bypass -File ./stop-all.ps1",
+    "backup": "powershell -ExecutionPolicy Bypass -File ./infra/scripts/backup-cloud.ps1",
+    "import:users": "node ./infra/scripts/import-users.mjs",
+    "verify:e2e": "node ./infra/scripts/verify-e2e.mjs"
+  }
+}

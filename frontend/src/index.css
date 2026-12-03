@@ -1,0 +1,247 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --header-height: 4rem;
+    color-scheme: light;
+
+    /* Unified Motion Design System Tokens */
+    --duration-micro: 150ms;
+    --duration-component: 240ms;
+    --duration-section: 360ms;
+    --duration-data: 520ms;
+
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-subtle: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: #F4F6FB;
+    color: #0F172A;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5B46F6;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F1F5F9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+}
+
+/* Keyframes — strictly GPU-composited (transform & opacity only) */
+@keyframes motion-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-alert-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes motion-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes skeleton-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@layer components {
+  .input-field {
+    @apply w-full h-10 rounded-xl bg-white border border-line px-3.5 py-1.5 text-sm leading-normal text-content-primary placeholder:text-content-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:opacity-50;
+    transition:
+      border-color var(--duration-micro) var(--ease-out-quart),
+      box-shadow var(--duration-micro) var(--ease-out-quart),
+      background-color var(--duration-micro) var(--ease-out-quart);
+  }
+
+  select.input-field {
+    @apply py-1 pr-8 whitespace-nowrap truncate;
+  }
+
+  .label-field {
+    @apply block text-xs font-semibold text-content-secondary mb-1.5;
+  }
+
+  /* Page & Tab Section Entrances */
+  .motion-page-enter {
+    animation: motion-page-in var(--duration-section) var(--ease-out-expo) both;
+  }
+
+  .motion-panel-enter {
+    animation: motion-panel-in var(--duration-component) var(--ease-out-quart) both;
+  }
+
+  .motion-alert-enter {
+    animation: motion-alert-in 180ms var(--ease-out-quart) both;
+  }
+
+  .motion-text-swap {
+    animation: motion-panel-in 200ms var(--ease-out-quart) both;
+  }
+
+  .motion-hero-card {
+    animation: motion-scale-in 420ms var(--ease-out-expo) both;
+  }
+
+  /* Staggered list item entrance (tight cap so user never waits) */
+  .motion-stagger-item {
+    animation: motion-panel-in 280ms var(--ease-out-expo) both;
+    animation-delay: calc(min(var(--stagger-index, 0), 6) * 38ms);
+  }
+
+  /* Interactive Card Surface — hover lift only on pointer-fine devices */
+  .surface-card-interactive {
+    transition:
+      transform var(--duration-component) var(--ease-out-quart),
+      border-color var(--duration-micro) var(--ease-in-out-cubic),
+      box-shadow var(--duration-component) var(--ease-out-quart),
+      background-color var(--duration-micro) var(--ease-in-out-cubic);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .surface-card-interactive:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+  }
+
+  button.surface-card-interactive:active,
+  a.surface-card-interactive:active {
+    transform: translate3d(0, 0, 0) scale(0.992);
+    transition-duration: 100ms;
+  }
+
+  /* Sidebar nav button micro-interaction */
+  .sidebar-nav-btn {
+    position: relative;
+    transition:
+      background-color var(--duration-micro) var(--ease-in-out-cubic),
+      color var(--duration-micro) var(--ease-in-out-cubic),
+      transform var(--duration-micro) var(--ease-out-quart),
+      box-shadow var(--duration-component) var(--ease-out-quart);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-nav-btn:not([data-active="true"]):hover {
+      transform: translate3d(2px, 0, 0);
+    }
+  }
+
+  .sidebar-nav-btn:active {
+    transform: scale(0.985);
+  }
+
+  /* Calm GPU Skeleton Shimmer */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: #EEF2F8;
+  }
+
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.65) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: skeleton-sweep 1.6s var(--ease-in-out-cubic) infinite;
+    will-change: transform;
+  }
+}
+
+/* Strict Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .surface-card-interactive:hover,
+  .sidebar-nav-btn:hover,
+  .sidebar-nav-btn:active {
+    transform: none !important;
+  }
+
+  .skeleton-shimmer::after {
+    animation: none !important;
+    display: none !important;
+  }
+}

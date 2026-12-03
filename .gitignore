@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Local runtime binaries & data (Windows Native Mode)
+.bin/
+.data/
+.logs/
+.tmp/
+
+# Build outputs
+dist/
+**/dist/
+build/
+
+# Environment overrides
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Database files & temp transcoding files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+tmp-transcode/
+
+# OS & TypeScript incremental build files
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tsbuildinfo
