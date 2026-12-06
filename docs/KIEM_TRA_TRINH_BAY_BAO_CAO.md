@@ -1,101 +1,84 @@
-# Kết quả kiểm tra cỡ chữ và cách trình bày báo cáo — PTIT EduCloud VOD
+# Kết quả kiểm tra XML (cỡ chữ, phông chữ, lề) và chuẩn hóa báo cáo — PTIT EduCloud VOD
 
 > **Đề tài:** Nghiên cứu, thiết kế hệ thống phát video bài giảng theo yêu cầu trên nền tảng điện toán đám mây tương thích chuẩn AWS S3 (**PTIT EduCloud VOD**)  
-> **Đối tượng kiểm tra:** Bản báo cáo tiểu luận ghép mới nhất (Nhóm 8, 68 trang, gồm Câu 1 và Câu 2)  
+> **File gốc được kiểm tra:** `docs/final (2).docx` (Nhóm 8, 68 trang)  
+> **File đã chuẩn hóa tự động:** `docs/final_chuan_hoa.docx`  
 > **Ngày kiểm tra:** `2026-12-06`
 
 ---
 
-## Lưu ý về phạm vi kiểm tra cỡ chữ & định dạng Word gốc (XML)
+## Phần A. Kết quả kiểm tra XML thực tế trên `docs/final (2).docx`
 
-- Bản báo cáo đính kèm trong cuộc hội thoại được chuyển sang văn bản và hình ảnh nên **chưa đọc được trực tiếp thông số XML gốc của Word** (cỡ chữ cụ thể `13pt/14pt`, phông `Times New Roman`, giãn dòng `1.3/1.5`, căn lề trang).
-- Trong repository hiện chỉ có hai tệp `.docx` bản cũ là `Bao_cao_Tieu_luan_Dien_toan_Dam_may_PTIT_EduCloud_VOD.docx` và `docs/PHAN_2_CLO2_LY_THUYET.docx`, chưa có bản ghép mới nhất (Nhóm 8, 68 trang).
-- Nếu cần quét tự động đến từng đoạn văn (phát hiện đoạn lệch cỡ chữ, sai phông, lệch lề, giãn dòng không đều), hãy chép tệp `.docx` bản mới nhất vào thư mục gốc `D:\Cloud_Computing` để kiểm tra XML trực tiếp.
-- Riêng qua rà soát cấu trúc, văn bản và hình ảnh hiện có, báo cáo **chưa sẵn sàng để nộp ngay** do còn nhiều lỗi bố cục, đánh số, mâu thuẫn số liệu và hình ảnh cần khắc phục theo danh sách dưới đây.
+### 1. Phông chữ (`styles.xml`, `theme1.xml`, `document.xml`)
+- `theme1.xml` đặt `majorFont` là **Calibri**, còn `docDefaults` / `Normal` đặt **Times New Roman**. Do các style `Heading1–3`, `hinh`, `bang` và nhiều run dùng `majorHAnsi`, toàn bài bị chia đôi phông chữ:
+  - **Times New Roman (`49.600` ký tự ngoài bảng):** chỉ xuất hiện ở `TÀI LIỆU THAM KHẢO` và phần thân văn bản `Câu 2`.
+  - **Calibri qua `majorHAnsi` (`46.698` ký tự ngoài bảng):** toàn bộ Trang bìa, Phụ lục 6, Mục lục, Phần đầu, Chương 1, Chương 2, Chương 3, tất cả các bảng (`Bảng 1–12, 14`) và toàn bộ `Heading 1–3` (kể cả trong `Câu 2`).
+  - **Consolas (`9pt`):** dùng cho 2 khung `Đoạn mã` (hợp lý cho log và biến môi trường).
 
----
+### 2. Cỡ chữ (`pt`) — Các vị trí bị lệch
+- Phần lớn thân bài là `13pt` (`94.592` ký tự), nhưng phát hiện nhiều điểm không đồng nhất:
+  - **Trang bìa:** Dòng `HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG` bị gán nhầm style `hinh` (cỡ **`12pt`**, không đậm, căn trái); `BÁO CÁO BÀI TIỂU LUẬN CUỐI KỲ`, `MÔN HỌC`, `MÃ MÔN HỌC` chỉ ở **`13pt`** và căn trái (đẩy bằng phím Space).
+  - **Tiêu đề `MỤC LỤC`:** cỡ **`15pt`**, căn trái (lệch với `Heading 1` `14pt`).
+  - **Tên Bảng & Hình:** Style `hinh`/`bang` định nghĩa `12pt`, nhưng đa số tên Hình (`Hình 2.1`–`3.8`) và `Bảng 3.4` bị ép thủ công lên `13pt`, riêng `Bảng 3.3` giữ `12pt`.
+  - **`Bảng 3.1`:** gán style `Normal` (`13pt`, căn trái) thay vì `bang` nên bị sót khỏi `DANH MỤC BẢNG BIỂU`.
+  - **2 sơ đồ ở Câu 2:** dùng `Normal` (`13pt`) và chưa đánh số `Hình ...`, không có trong `DANH MỤC HÌNH VẼ`; 2 dòng `Nguồn:` của Câu 2 ở `13pt` trong khi Chương 2–3 là `12pt`.
+  - **Chữ trong bảng (`Bảng 1–12, 14`):** đang để `13pt`, khá chật ở các bảng nhiều cột.
+  - **Lỗi run vặt:** đoạn `P117` (*"Điểm cốt lõi tạo nên độ bền dữ liệu..."*) chứa 1 khoảng trắng cỡ `10.5pt`.
 
-## 1. Lỗi nghiêm trọng về Bố cục & Cấu trúc (ưu tiên xử lý trước)
+### 3. Giãn dòng, Thụt đầu dòng & Căn lề đoạn văn
+- Toàn bài lẫn lộn **3–4 kiểu định dạng đoạn văn**:
+  - **121 đoạn dùng style `NoSpacing`:** giãn dòng `1.5` (`line=360`), `before=6pt`, `after=6pt`, thụt đầu dòng `1.27 cm`, căn đều 2 bên (`both`).
+  - **Một cụm đoạn Chương 3 (`P253` trở đi):** giãn dòng `1.35` (`line=324`), `after=6pt`, thụt đầu dòng `1.0 cm`.
+  - **Nhiều đoạn `Normal` ở Chương 1, 2, 3:** dính `docDefaults` giãn dòng `1.15` (`line=276`), `after=10pt`, căn trái (`left`), không thụt đầu dòng.
+- **Căn lề `Heading 1` không đều:** Câu 1 căn giữa, Câu 2 căn trái.
+- **71 đoạn văn rỗng:** nhiều chuỗi Enter liên tiếp (`14` dòng ở bìa, `10` dòng trước `DANH MỤC HÌNH VẼ`, `15` dòng trước `THUẬT NGỮ VIẾT TẮT`) thay cho `Page Break`.
 
-- [ ] **Đặt sai vị trí `Câu 1`:** Dòng `Câu 1. Kiến trúc đề xuất...` hiện nằm ở **trang 2**, đứng **trước cả** `MỤC LỤC`, `BẢNG PHÂN CÔNG NHIỆM VỤ` (trang 6), `LỜI MỞ ĐẦU` (trang 7), `DANH MỤC BẢNG BIỂU` (trang 8), `DANH MỤC HÌNH VẼ` (trang 9) và `THUẬT NGỮ VIẾT TẮT` (trang 10).
-- [ ] **Đặt `TÀI LIỆU THAM KHẢO` và `KẾT LUẬN` ở giữa bài:** `TÀI LIỆU THAM KHẢO` đang nằm tại **trang 45** — sau Câu 1 và **trước Câu 2 (trang 47)**, đồng thời báo cáo có **2 mục Kết luận** tách rời (trang 44 và trang 68).
-  - **Thứ tự chuẩn đề xuất:** `Trang bìa` → `Phụ lục 6 (Đề thi)` → `Bảng phân công nhiệm vụ` → `Lời mở đầu` → `Mục lục` → `Danh mục bảng biểu` → `Danh mục hình vẽ` → `Thuật ngữ viết tắt` → `Tổng quan đề tài` → **Phần 1 / Câu 1 (Chương 1–3)** → **Phần 2 / Câu 2 (Chương 4 hoặc đánh số mục thống nhất)** → `Kết luận và hướng phát triển chung` → `Tài liệu tham khảo` (đặt cuối cùng).
-- [ ] **Câu 1 và Câu 2 không đồng nhất quy cách đánh số:** Câu 1 đánh số theo `CHƯƠNG 1`, `1.1.`, `1.2.`..., nhưng sang **Câu 2 (trang 47–68)** toàn bộ các mục lớn và tiểu mục không có số chương/số mục (chỉ dùng chữ IN HOA và tiêu đề trơn), lộ rõ việc ghép từ hai tệp riêng biệt.
-- [ ] **Không đều dấu chấm sau số mục trong Chương 1:** Các mục `1.1.`–`1.7.` và `1.9.` có dấu chấm sau số, nhưng `1.8`, `1.8.1`–`1.8.5` bị thiếu dấu chấm.
-- [ ] **Kiểm tra khoảng trắng / ngắt trang ở Mục lục:** Mục lục bắt đầu ở trang 2 nhưng tới trang 6 mới vào `BẢNG PHÂN CÔNG NHIỆM VỤ`; cần kiểm tra lại xem Mục lục có bị giãn dòng quá lớn hoặc dư trang trắng ở trang 3–5 không.
-
----
-
-## 2. Lỗi nghiêm trọng về Hình ảnh & Mâu thuẫn số liệu
-
-- [ ] **Hình 3.1 (Giao diện đăng nhập) — cần thay gấp:** Ảnh minh họa bên phải đang là ảnh chân dung Thủ tướng Israel Benjamin Netanyahu cùng cờ Israel và bị dính **tooltip Gmail cá nhân** (`thế anh lê (theanh228922@gmail.com) is signed in`) đè giữa hình. Cần thay bằng hình ảnh chủ đề giáo dục/công nghệ phù hợp với PTIT.
-- [ ] **Chưa cắt gọn (crop) ảnh chụp màn hình (Hình 3.1 – 3.7):** Các ảnh chụp còn dính toàn bộ thanh tab trình duyệt cá nhân (~20 tab như Gmail, YouTube, Agoda...), thanh Bookmark và thanh Taskbar Windows 11 (Hình 3.5–3.7). Cần cắt chỉ giữ phần giao diện ứng dụng để báo cáo gọn gàng và chữ rõ hơn khi in A4.
-- [ ] **Lỗi xuất ảnh từ Draw.io:**
-  - **Hình 2.4** (hộp `2. Tạo khóa bảo vệ DRM`) và **Hình 2.6** (hình thoi `Gắn video`) **dính nguyên khung chọn màu xanh (dấu `x` xanh và mũi tên hover)** của Draw.io.
-  - **Hình 2.6** bị cắt sát chữ `WATCH_PROGRESS` ở mép phải và dính thanh/mũi tên màu cam ở mép trái; bảng `SYSTEM_EVENTS` nằm tách rời không liên kết, chưa thể hiện cột khóa chính/khóa ngoại (PK/FK) dù chú thích là *Lược đồ cơ sở dữ liệu quan hệ 7 bảng*.
-  - Các hình **Hình 2.1, 2.2, 2.3, 2.4, 2.6** và **2 sơ đồ ở Câu 2** còn để nguyên **nền lưới ô vuông (Grid)** và đường nét đứt chia trang của Draw.io; cần tắt Grid và xuất nền trắng sạch.
-  - **Hình 2.2 (`Ánh xạ kiến trúc AWS...`):** Dùng tên biến thô (`AWS_STORAGE`, `PTIT_DB`...), dùng ký hiệu quan hệ `—||—` của ERD và **mọi đường nối đều ghi `S3 / HTTP`** (ghi `S3 / HTTP` cho cặp DB và Security là sai bản chất kỹ thuật). Cần đổi sang tên dịch vụ cụ thể (`Amazon S3 → MinIO`, `MediaConvert → FFmpeg Worker`, `RDS → SQLite WAL`, `KMS/IAM/WAF → Envelope Encryption / JWT / Nginx Rate Limit`...).
-- [ ] **Hình 3.3 bị dính liền cuối dòng văn bản:** Chữ `...1080p.` kết thúc đoạn và ảnh nằm ngay sau dấu chấm, thiếu ngắt dòng trước khi chèn hình.
-- [ ] **Mâu thuẫn giữa văn bản và ảnh chụp trong Chương 3:**
-  - **Mục 3.3.2 & Hình 3.2:** Văn bản mô tả *"đăng nhập bằng tài khoản quản trị... hiển thị 4 tầng kiến trúc"*, nhưng Hình 3.2 thực tế lại là màn hình Dashboard tiến độ của tài khoản **STUDENT (`Trần Hoàng Anh - B22DCKH`)**, không có phần 4 tầng kiến trúc.
-  - **Lệch số lượng video và đối tượng qua các phần:**
-    - Văn bản mục 3.3 và 3.3.3 ghi **4 video / 4 luồng HLS**, nhưng **Hình 3.3** hiển thị **5 video / 5 luồng HLS**.
-    - **Hình 3.4** hiển thị `hls-videos: 202 objects (116.74 MB)`, `raw-videos: 5 objects (136.42 MB)`, `system-backups: 4 objects`.
-    - **Hình 3.5 & 3.6** lại là ảnh chụp ở thời điểm khác với `hls-videos: 65 objects` (dung lượng lệch giữa Primary `70.0 MiB` và DR `48.2 MiB`), `raw-videos: 2 objects (28.3 MiB)`, còn **Hình 3.8** ghi `raw-videos: 102.52 MB (4 video)`.
-    - Cần chụp lại đồng bộ tại cùng một mốc thử nghiệm hoặc chú thích rõ từng đợt đo.
-
----
-
-## 3. Lỗi đánh số Bảng, Hình, Đoạn mã & Tham chiếu chéo
-
-- [ ] **Mâu thuẫn tên nhóm:** Bìa và Bảng phân công ghi **Nhóm 8**, nhưng `DANH MỤC BẢNG BIỂU` (trang 8) vẫn ghi **`nhóm 10`**.
-- [ ] **Còn sót số "Chương 4" cũ trong Chương 3:**
-  - Mục 3.3.2 ghi `(Hình 4.2)` → sửa thành **`(Hình 3.2)`**.
-  - Mục 3.4 ghi `Bảng 4.3 tổng hợp...` → bảng hiện ghi **`Bảng 3.3`** (nên đánh lại thành **`Bảng 3.2`**).
-  - Mục 3.4.2 ghi `Đoạn mã 4.2` (cả trong đoạn dẫn và tiêu đề) → sửa thành **`Đoạn mã 3.1`**.
-  - Mục 3.4.3 ghi `Bảng 4.4 và hình 4.8` → sửa thành **`Bảng 3.4 và Hình 3.8`** (hoặc **`Bảng 3.3`** nếu đánh nối tiếp từ `Bảng 3.2`).
-  - Mục 3.4.4 ghi `Đoạn mã 4.3` → sửa thành **`Đoạn mã 3.2`**.
-- [ ] **Thiếu mục và nhảy số trong Danh mục:**
-  - `Bảng 3.1` (trang 34) **bị thiếu hoàn toàn** trong `DANH MỤC BẢNG BIỂU`.
-  - Bảng trong Chương 3 nhảy từ `Bảng 3.1` sang `Bảng 3.3` (thiếu `Bảng 3.2`).
-  - `Bảng 1.5 Bảng đối sánh với kiến trúc tham chiếu AWS`: thiếu dấu chấm sau `1.5` và lặp từ `Bảng` hai lần.
-  - Mục 2.2 tham chiếu `(Hình 1.1)` → sửa thành **`(Hình 2.1)`**.
-  - Mục 2.3.1 tham chiếu `Hình 2.2, Hình 2.3 và Hình 2.4` cho 3 pha → thực tế 3 pha tương ứng **`Hình 2.3, Hình 2.4 và Hình 2.5`**.
-  - **2 sơ đồ trong Câu 2** (`Sơ đồ đồng bộ và nhân bản dữ liệu sang cụm dự phòng`, `Mô hình phân tách ba mặt phẳng truyền dẫn và tối ưu phân phối biên của hệ thống`) **chưa đánh số `Hình ...`**, chưa có trong `DANH MỤC HÌNH VẼ` và chưa được dẫn chiếu bằng số hình trong văn bản.
-  - **Thiếu dòng `Nguồn:`** dưới Hình 2.6 và Hình 3.8; cách viết dòng `Nguồn:` chưa đồng nhất (`Nhóm thực hiện tổng hợp và minh họa` vs `Nhóm tự tổng hợp và thực hiện`).
-- [ ] **Sai dẫn chiếu chương ở Mục 2.4 (Kết luận chương 2):** Đoạn văn ghi *"là cơ sở để phân tích vai trò từng công nghệ ở Chương 3"*, nhưng Chương 3 là `THỬ NGHIỆM VÀ ĐÁNH GIÁ` (phần phân tích công nghệ nằm ở mục `1.8` Chương 1).
+### 4. Khổ giấy, Lề trang, Bảng & Hình tràn lề
+- **Section 2 (Nội dung chính):** Khổ A4 (`21.0 × 29.7 cm`), lề trên `2.5 cm`, dưới `2.5 cm`, trái `3.0 cm`, phải `2.0 cm` (vùng in hợp lệ rộng **`16.0 cm`**) — đạt chuẩn PTIT. Đánh số trang Ả Rập liên tục từ Phụ lục 6 (`1 → 68`).
+- **Section 1 (Trang bìa):** Lề trên `2.08 cm`, trái `2.75 cm`, phải `1.25 cm`, **lề dưới chỉ `0.49 cm`**, khung bìa rộng **`17.45 × 27.05 cm`** dễ bị cắt mép khi in.
+- **Các đối tượng tràn khỏi bề rộng vùng in `16.0 cm`:**
+  - `Bảng 1.5` (đối sánh AWS): **`16.74 cm`**
+  - `Bảng 2.1` (đặc tả yêu cầu): **`16.24 cm`**
+  - `Bảng phân công nhiệm vụ`: **`16.22 cm`**
+  - Bảng tiêu đề Đề thi (Phụ lục 6): **`16.15 cm`**
+  - `Hình 2.3` (Pha 1 – Tải video): **`16.37 cm`**
+  - Đường kẻ ngang (`Image 2`): **`16.63 cm`**
+- **Toàn bộ 15 bảng đều tắt `Repeat Header Rows` (`tblHeader=False`).**
 
 ---
 
-## 4. Lỗi Trang bìa, Chính tả, Dấu câu & Định dạng văn bản
+## Phần B. Các mục đã được tự động chuẩn hóa trong `docs/final_chuan_hoa.docx`
 
-- [ ] **Trang bìa:**
-  - **Thiếu tên đề tài** trên trang bìa (hiện mới có tên môn học và mã môn học).
-  - Căn giữa các dòng (`  MÔN HỌC`, `             Nhóm 8:`, `       Hà Nội – 2026`) bằng dấu cách thủ công; cần thay bằng căn giữa chuẩn (`Center Align`) của Word để không bị lệch khi mở trên máy khác hoặc xuất PDF.
-- [ ] **Phụ lục 6 (trang 2):** Còn dòng biểu mẫu chưa chỉnh sửa `/QĐ-ĐHM ngày     tháng    năm 2023 của Học viện công nghệ bưu chính viễn thông )` (cần kiểm tra mã `ĐHM`, viết hoa tên Học viện, bỏ khoảng trắng trước dấu `)`).
-- [ ] **Lỗi chữ bị cụt / thiếu ý:**
-  - Bảng `THUẬT NGỮ VIẾT TẮT`: dòng `IV` ghi `Véc-tơ khởi tạo ngẫu` → thiếu chữ **`nhiên`**.
-  - `Bảng 1.4` dòng `Latency`: `giữa trạng thái MISS,` → thiếu **`và HIT`**.
-  - Mục `3.3.5`: câu *"Trên cụm dự phòng độc lập, đúng hai vùng phục vụ khôi phục dịch vụ."* bị cụt vị ngữ.
-- [ ] **Đoạn mã 4.2 & 4.3 bị dính thành một khối không ngắt dòng:** Log kiểm toán (`...lecture-cloud-1080p.mp42026-11-29T...`) và biến môi trường (`...phải thay đổiS3_REGION=...`) đang bị dồn liền dòng; cần tách mỗi bản ghi/biến một dòng riêng và dùng phông chữ đơn cách (`Consolas` / `Courier New`, `9–10pt`).
-- [ ] **Lỗi dấu cách, chính tả và tính nhất quán:**
-  - Dính chữ / thừa khoảng trắng trước dấu câu: `bảng1.`, `720pvà`, `quản trị viên.Hệ thống`, `dung lượng lớn .Control Plane`, `Chức năng(Sinh viên)`, `Phi chức năng(Tương thích S3)`, `tự phục vụ theo yêu cầu , truy cập... ,gom nhóm...`.
-  - Không đồng nhất chính tả `kĩ thuật` (tiêu đề Câu 2) và `kỹ thuật` (trong nội dung).
-  - Câu 1 dùng ký hiệu chuẩn (`100%`, `50%`, `MB`, `ms`), trong khi Câu 2 viết hoàn toàn bằng chữ (`100 phần trăm`, `33,3 phần trăm`, `20 megabyte`...); nên chuẩn hóa dùng `%`, `MB`, `ms` thống nhất toàn bài.
-- [ ] **Mật độ văn bản Câu 2:** Phần Câu 2 (~22 trang) chủ yếu là các đoạn văn dài liên tiếp, chưa có bảng tóm tắt; nên bổ sung 2–3 bảng tổng hợp (ví dụ: phân loại 3 nhóm tài sản dữ liệu & RPO/RTO, ma trận phòng thủ theo mối đe dọa, 3 vùng Rate Limit Nginx, 4 cấp độ sự cố DR) để dễ đọc và đối chiếu khi chấm bài.
+> **Lưu ý khi mở file chuẩn hóa:** Khi mở `docs/final_chuan_hoa.docx` trong Microsoft Word, bấm **Yes** nếu có hộp thoại cập nhật trường (hoặc nhấn **`Ctrl + A`** → **`F9`** → *Update entire table*) để Word cập nhật lại toàn bộ số trang cho `MỤC LỤC`, `DANH MỤC BẢNG BIỂU` và `DANH MỤC HÌNH VẼ`.
+
+- [x] **Đồng bộ 100% phông `Times New Roman`** trên `theme1.xml`, `styles.xml` và toàn bộ `document.xml` (giữ `Consolas 9pt` cho 2 khối `Đoạn mã`).
+- [x] **Chuẩn hóa trang bìa (Section 1):** Sửa `HỌC VIỆN...` từ style `hinh` về `14pt` đậm căn giữa; chuẩn hóa `KHOA VIỄN THÔNG 1` (`14pt`), `BÁO CÁO BÀI TIỂU LUẬN CUỐI KỲ` (`18pt`), `MÔN HỌC` / `MÃ MÔN HỌC` (`14pt`), thông tin nhóm & `Hà Nội – 2026` (`13pt`) đều căn giữa bằng `jc="center"` (bỏ khoảng trắng thừa); chỉnh lề bìa dưới/phải lên `1.5 cm` và co khung viền bìa về `16.8 × 26.04 cm`.
+- [x] **Chuẩn hóa thân bài & tiêu đề (Section 2):** Toàn bộ đoạn văn nội dung về `Times New Roman 13pt`, giãn dòng `1.5` (`line=360`), `after=6pt`, căn đều hai bên (`both`), thụt đầu dòng `1.27 cm` (gạch đầu dòng `•` dùng `hanging=0.63 cm`); `Heading 1` cỡ `14pt` đậm căn giữa; `Heading 2` cỡ `13pt` đậm; `Heading 3` cỡ `13pt` đậm nghiêng; tiêu đề `MỤC LỤC` về `14pt` đậm căn giữa; xóa lỗi khoảng trắng `10.5pt` tại `P117`.
+- [x] **Chuẩn hóa Bảng, Hình & Nguồn:** `bang` thống nhất `12pt` đậm căn giữa (đã gán style `bang` cho `Bảng 3.1` để tự lên `DANH MỤC BẢNG BIỂU`); `hinh` và `Nguồn:` thống nhất `12pt` nghiêng căn giữa; tách ảnh `Hình 3.3` ra khỏi đoạn văn bản; co toàn bộ bảng và hình ở Section 2 về tối đa **`16.0 cm`**; bật **`Repeat Header Rows`** (`tblHeader`) và `cantSplit` cho tất cả các bảng dữ liệu; đưa cỡ chữ trong bảng nội dung về **`12pt`**.
+- [x] **Sắp xếp lại bố cục chuẩn & đánh số Câu 2:**
+  - Chuyển `Câu 1...` + `Nhóm thực hiện chủ đề:...` từ trước `MỤC LỤC` xuống ngay trước `CHƯƠNG 1`.
+  - Chuyển `KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN` và `TÀI LIỆU THAM KHẢO` từ giữa bài xuống cuối cùng sau phần Câu 2; đổi `KẾT LUẬN` cuối Câu 2 thành `4.5. KẾT LUẬN PHẦN 2`.
+  - Đánh số thống nhất cho Câu 2 (`4.1.`–`4.5.` và `4.1.1.`–`4.4.4.`), bổ sung dấu chấm thiếu ở `1.8.` và `1.8.1.`–`1.8.5.`, xóa các chuỗi Enter rỗng và thay bằng `pageBreakBefore`.
+- [x] **Sửa đánh số, tham chiếu chéo & chính tả tự động:**
+  - Sửa `nhóm 10` → `nhóm 8`; chuẩn hóa `Bảng 1.`, `Bảng 1.5. Đối sánh...`, `Bảng 3.2.`, `Bảng 3.3.`, `Đoạn mã 3.1.`, `Đoạn mã 3.2.`, `Hình 4.1.`, `Hình 4.2.`.
+  - Sửa các tham chiếu chéo: `(Hình 1.1)` → `(Hình 2.1)`, `Hình 2.2, Hình 2.3 và Hình 2.4` → `Hình 2.3, Hình 2.4 và Hình 2.5`, `Bảng 4.3` → `Bảng 3.2`, `Bảng 4.4 và hình 4.8` → `Bảng 3.3 và Hình 3.8`, `Đoạn mã 4.2` → `Đoạn mã 3.1`, `Đoạn mã 4.3` → `Đoạn mã 3.2`, sửa câu dẫn ở Mục `2.4`.
+  - Sửa các lỗi văn bản: `bảng1.` → `Bảng 1.`, `720pvà` → `720p và`, `Véc-tơ khởi tạo ngẫu` → `Véc-tơ khởi tạo ngẫu nhiên`, `giữa trạng thái MISS,` → `giữa trạng thái MISS và HIT,`, `quản trị viên.Hệ thống` → `quản trị viên. Hệ thống`, `dung lượng lớn .Control Plane` → `dung lượng lớn. Control Plane`, `Chức năng(` / `Phi chức năng(`, hoàn thiện câu cụt ở Mục `3.3.5`, chuẩn hóa `kĩ thuật` → `kỹ thuật`, `phần trăm` (sau số) → `%`, `megabyte` (sau số) → `MB`, và sửa lỗi khoảng trắng quanh dấu phẩy/chấm.
 
 ---
 
-## 5. Checklist chuẩn cỡ chữ, phông chữ & định dạng tiểu luận PTIT
+## Phần C. Các mục còn lại cần chỉnh sửa thủ công (liên quan đến ảnh & nội dung)
 
-| Thành phần | Quy chuẩn khuyến nghị (PTIT) |
-| :--- | :--- |
-| **Khổ giấy & Căn lề** | Khổ A4; lề trái **3,0–3,5 cm** (để đóng gáy), phải **2,0 cm**, trên **2,0–2,5 cm**, dưới **2,0–2,5 cm**. |
-| **Phông chữ toàn bài** | **Times New Roman** (riêng khối mã nguồn/log dùng `Consolas` hoặc `Courier New`, `9–10pt`). |
-| **Văn bản nội dung (Body)** | Cỡ **13pt**, giãn dòng **1.3 – 1.5 lines**, căn đều hai bên (*Justify*), `Spacing After: 6pt`, thụt đầu dòng `1,0 – 1,27 cm` đồng nhất. |
-| **Tiêu đề Chương (Heading 1)** | Cỡ **14pt – 16pt**, **IN HOA, ĐẬM**, căn giữa hoặc trái đồng nhất, luôn bắt đầu ở **trang mới** (`Page Break`). |
-| **Mục cấp 2 (`1.1.`, `2.1.`)** | Cỡ **13pt – 14pt**, **Đậm**, chữ thường. |
-| **Mục cấp 3 (`1.8.1.`)** | Cỡ **13pt**, **Đậm + Nghiêng** (hoặc Đậm), chữ thường. |
-| **Tên Bảng & Nội dung Bảng** | Tên bảng đặt **phía trên bảng** (`12–13pt`, Đậm/Nghiêng nhất quán); chữ trong bảng `11–12pt`, dòng tiêu đề tô nền nhạt và bật *Repeat Header Rows* nếu bảng qua trang. |
-| **Tên Hình & Nguồn** | Đặt **phía dưới hình**, căn giữa (`12–13pt`, Nghiêng hoặc Đậm); dòng `Nguồn:` cỡ `11–12pt`, Nghiêng. |
-| **Đánh số trang** | Không đánh số trang bìa; phần đầu (Lời mở đầu → Danh mục) dùng số La Mã (`i, ii, iii...`); từ Chương 1 đến hết dùng số Ả Rập (`1, 2, 3...`). |
+- [ ] **Trang bìa:** Bổ sung **tên đề tài** đầy đủ lên trang bìa (hiện chỉ có tên môn học và mã môn học).
+- [ ] **Phụ lục 6:** Kiểm tra lại dòng mẫu `(Ban hành kèm theo Quyết định số:         /QĐ-ĐHM ngày     tháng    năm 2023 của Học viện công nghệ bưu chính viễn thông )` (mã `ĐHM`, viết hoa tên Học viện, bỏ khoảng trắng trước `)`).
+- [ ] **Hình 3.1 (Giao diện đăng nhập) — ưu tiên thay gấp:** Thay ảnh chân dung Thủ tướng Israel Benjamin Netanyahu + cờ Israel và xóa tooltip Gmail cá nhân (`theanh228922@gmail.com`) bằng ảnh minh họa giáo dục/công nghệ phù hợp với PTIT.
+- [ ] **Cắt gọn (crop) ảnh chụp màn hình (Hình 3.1 – 3.7):** Cắt bỏ thanh tab trình duyệt cá nhân, thanh Bookmark và thanh Taskbar Windows 11 để hình sắc nét và gọn gàng hơn.
+- [ ] **Xuất lại sơ đồ Draw.io sạch (Hình 2.1–2.4, Hình 2.6, Hình 4.1, Hình 4.2):**
+  - Tắt nền lưới ô vuông (**Grid**) và đường kẻ đứt chia trang khi xuất PNG.
+  - Bỏ khung chọn màu xanh (dấu `x` xanh / mũi tên hover) dính trên **Hình 2.4** và **Hình 2.6**.
+  - Sửa **Hình 2.6**: mở rộng khung để không cắt sát chữ `WATCH_PROGRESS`, bỏ mũi tên cam ở mép trái, nối bảng `SYSTEM_EVENTS` và bổ sung cột khóa chính/khóa ngoại (`PK/FK`).
+  - Sửa **Hình 2.2**: thay tên định danh code (`AWS_STORAGE`, `PTIT_DB`...) bằng tên dịch vụ thực (`Amazon S3 → MinIO`, `MediaConvert → FFmpeg Worker`, `RDS → SQLite WAL`, `KMS/IAM/WAF → Envelope Encryption / JWT / Nginx Rate Limit`...) và bỏ nhãn `S3 / HTTP` đặt sai trên cặp DB/Security.
+  - Sửa **Hình 4.1**: sửa `8 nodes` thành `4 nodes / 8 drives, EC:2` cho khớp với văn bản và `docker-compose.yml`.
+- [ ] **Đồng bộ lại số liệu giữa văn bản và ảnh Chương 3:**
+  - Mục `3.3.2` văn bản ghi tài khoản *quản trị* và *4 tầng kiến trúc*, nhưng **Hình 3.2** là màn hình tài khoản **STUDENT (`Trần Hoàng Anh`)**.
+  - Đồng bộ lại số video / số đối tượng / dung lượng giữa văn bản (`4 video`), **Hình 3.3** (`5 video`), **Hình 3.4** (`202 objects`, `116.74 MB`), **Hình 3.5–3.6** (`65 objects`, `70.0 MiB` vs `48.2 MiB`), và **Hình 3.8** (`102.52 MB`).
+- [ ] **Bổ sung bảng tóm tắt ở Câu 2 & đánh số trang La Mã:** Nên chèn thêm 2–3 bảng tóm tắt ở Câu 2 (bảng RPO/RTO theo nhóm tài sản, ma trận Threat–Control, bảng 4 cấp độ sự cố DR) và tách đánh số trang La Mã (`i, ii, iii...`) cho phần đầu trước Chương 1 nếu giảng viên yêu cầu chặt theo mẫu đồ án.
